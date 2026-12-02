@@ -16,6 +16,12 @@ def main():
     # write an entry the scorer would mark invalid.
     if not 1 <= len(ENTRY) <= 280:
         raise SystemExit(f"entry is {len(ENTRY)} characters, outside 1-280")
+    # The brief allows exactly one sentence; refuse to write anything
+    # else. The "(c. 2026)" dating abbreviation is not a sentence end,
+    # so it is masked out before counting full stops.
+    body = ENTRY.replace("(c. 2026)", "(c 2026)")
+    if "\n" in ENTRY or body.count(".") != 1 or not ENTRY.endswith("."):
+        raise SystemExit("entry must be a single clean sentence")
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
